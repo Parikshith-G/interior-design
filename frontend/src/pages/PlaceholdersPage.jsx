@@ -6,7 +6,7 @@ import { api } from '../api/client';
 // WEB-005 (AI Budget Estimator), WEB-008 (Testimonials), WEB-009 (Customer Project Portal)
 export default function PlaceholdersPage() {
   // WEB-004 state
-  const [recForm, setRecForm] = useState({ roomType: 'Living Room', style: 'Warm Minimalist', budget: '10L - 15L', notes: '' });
+  const [recForm, setRecForm] = useState({ roomType: 'Living Room', style: 'Warm Minimalist', budget: '₹10 Lakhs - ₹15 Lakhs', notes: '' });
   const [recResult, setRecResult] = useState(null);
   const [recLoading, setRecLoading] = useState(false);
 
@@ -105,8 +105,12 @@ export default function PlaceholdersPage() {
             </select>
           </div>
           <div className="form-group">
-            <label>Target Budget</label>
-            <input value={recForm.budget} onChange={(e) => setRecForm({ ...recForm, budget: e.target.value })} />
+            <label>Target Budget (INR)</label>
+            <input
+              value={recForm.budget}
+              onChange={(e) => setRecForm({ ...recForm, budget: e.target.value })}
+              placeholder="e.g., ₹10 Lakhs - ₹15 Lakhs or ₹50,000"
+            />
           </div>
           <button className="btn btn-primary" type="submit" disabled={recLoading}>
             {recLoading ? 'Generating...' : 'Generate AI Concept'}

@@ -37,7 +37,7 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 	}
 	concept := fmt.Sprintf("A %s %s concept balancing warm architectural lighting, tactile wall finishes, and functional storage tailored to your %s budget.", req.Style, req.RoomType, req.Budget)
 	if _, isFallback := h.llm.(*ai.FallbackProvider); !isFallback {
-		prompt := fmt.Sprintf("Suggest an interior design concept and moodboard palette for a %s in %s style with budget %s. Notes: %s",
+		prompt := fmt.Sprintf("Suggest an interior design concept and moodboard palette for a %s in %s style with budget %s (all budgets are in Indian Rupees INR / ₹, where L = Lakhs and K = Thousands). Notes: %s",
 			req.RoomType, req.Style, req.Budget, req.Notes)
 		if resp, err := h.llm.Complete(r.Context(), "You are an interior design concept & moodboard expert at LuxehomeDesigner.", prompt); err == nil && strings.TrimSpace(resp) != "" {
 			concept = resp
