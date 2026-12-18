@@ -101,7 +101,7 @@ func generateGeminiImage(ctx context.Context, roomType, style string) (string, s
 		return "", fmt.Sprintf("Gemini decode error (status %d): %v", resp.StatusCode, err)
 	}
 	if parsed.Error != nil && parsed.Error.Message != "" {
-		return "", fmt.Sprintf("Gemini error (%d): %s", resp.StatusCode, parsed.Error.Message)
+		return "", "Cannot generate image currently."
 	}
 	for _, c := range parsed.Candidates {
 		for _, p := range c.Content.Parts {
