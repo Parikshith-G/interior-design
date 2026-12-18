@@ -248,6 +248,7 @@ h1, h2, h3, h4 {
   border-radius: 8px;
   font-size: 0.95rem;
   background: #fff;
+  color: var(--ink);
 }
 
 .alert-success {
