@@ -39,6 +39,7 @@ func main() {
 	crmH := handlers.NewCRMHandler(leadRepo, crmAgent)
 	researchH := handlers.NewResearchHandler(researchRepo, researchAgent)
 	assistantH := handlers.NewAssistantHandler(leadRepo, consultRepo, researchRepo, crmAgent, researchAgent)
+	toolsH := handlers.NewToolsHandler(llm)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
@@ -61,6 +62,10 @@ func main() {
 	mux.HandleFunc("POST /api/research/run", researchH.Run)
 	mux.HandleFunc("GET /api/research/reports", researchH.List)
 	mux.HandleFunc("POST /api/assistant/query", assistantH.Query)
+	mux.HandleFunc("POST /api/tools/recommend", toolsH.RecommendDesign)
+	mux.HandleFunc("POST /api/tools/estimate", toolsH.EstimateBudget)
+	mux.HandleFunc("GET /api/testimonials", toolsH.ListTestimonials)
+	mux.HandleFunc("GET /api/portal/project", toolsH.GetPortalProject)
 
 	// Serve built React frontend in production/Docker if ./static exists
 	if _, err := os.Stat("./static"); err == nil {

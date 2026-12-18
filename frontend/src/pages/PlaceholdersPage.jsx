@@ -1,34 +1,81 @@
-// Placeholder Only modules per BRD Section 8 & 8.1:
-// WEB-003 (Services), WEB-004 (AI Recommendation), WEB-005 (AI Budget Estimator),
-// WEB-008 (Customer Testimonials), WEB-009 (Customer Project Portal)
+import { useEffect, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import { api } from '../api/client';
+
+// Implemented modules: WEB-003 (Services), WEB-004 (AI Design Recommendation),
+// WEB-005 (AI Budget Estimator), WEB-008 (Testimonials), WEB-009 (Customer Project Portal)
 export default function PlaceholdersPage() {
+  // WEB-004 state
+  const [recForm, setRecForm] = useState({ roomType: 'Living Room', style: 'Warm Minimalist', budget: '10L - 15L', notes: '' });
+  const [recResult, setRecResult] = useState(null);
+  const [recLoading, setRecLoading] = useState(false);
+
+  // WEB-005 state
+  const [estForm, setEstForm] = useState({ sqFt: 1200, rooms: ['Living Room', 'Kitchen', 'Bedroom'], quality: 'Premium' });
+  const [estResult, setEstResult] = useState(null);
+
+  // WEB-008 state
+  const [testimonials, setTestimonials] = useState([]);
+
+  // WEB-009 state
+  const [projectCode, setProjectCode] = useState('LHD-2026-01');
+  const [portalData, setPortalData] = useState(null);
+
+  useEffect(() => {
+    api.getTestimonials().then(setTestimonials).catch(() => setTestimonials([]));
+    api.getPortalProject('LHD-2026-01').then(setPortalData).catch(() => {});
+  }, []);
+
+  const handleRecommend = async (e) => {
+    e.preventDefault();
+    setRecLoading(true);
+    try {
+      const res = await api.recommendDesign(recForm);
+      setRecResult(res);
+    } finally {
+      setRecLoading(false);
+    }
+  };
+
+  const handleEstimate = async (e) => {
+    e.preventDefault();
+    const res = await api.estimateBudget({ ...estForm, sqFt: Number(estForm.sqFt) });
+    setEstResult(res);
+  };
+
+  const handlePortalLookup = async (e) => {
+    e.preventDefault();
+    const res = await api.getPortalProject(projectCode);
+    setPortalData(res);
+  };
+
+  const services = [
+    { title: 'Complete home interior design', desc: 'End-to-end spatial planning, 3D concepts, carpentry, lighting, and turnkey handover.' },
+    { title: 'Modular kitchen', desc: 'Ergonomic layouts with BWP plywood/HDHMR carcasses, quartz counters, and soft-close hardware.' },
+    { title: 'Living room and bedroom design', desc: 'Bespoke wardrobes, fluted wall panels, cove lighting, and curated furniture.' },
+    { title: 'Renovation and remodeling', desc: 'Structural reconfiguration, flooring upgrades, and modernizing existing residences.' },
+    { title: 'Space planning and consultation', desc: 'Expert layout optimization, material selection, and lighting plans.' },
+  ];
+
   return (
-    <div className="container section" style={{ display: 'grid', gap: '1.75rem' }}>
+    <div className="container section" style={{ display: 'grid', gap: '2rem' }}>
       <div>
-        <span className="badge">Placeholder Only Modules</span>
-        <h1 className="section-title">Services &amp; Upcoming Digital Tools</h1>
+        <span className="badge">Services &amp; Interactive Digital Tools</span>
+        <h1 className="section-title">Services, AI Tools &amp; Client Portal</h1>
         <p className="section-sub">
-          These sections are UI placeholders for upcoming LuxehomeDesigner capabilities (no business logic implemented in v1.0).
+          Explore our interior design services, generate AI room concepts, estimate budgets, and track project milestones.
         </p>
       </div>
 
       {/* WEB-003: Services */}
-      <div className="placeholder-box">
-        <span className="badge">WEB-003 • Services (Placeholder Only)</span>
+      <div className="card">
+        <span className="badge">WEB-003 • Services</span>
         <h2>Our Interior Design Services</h2>
         <div className="grid-3" style={{ marginTop: '1rem' }}>
-          {[
-            'Complete home interior design',
-            'Modular kitchen',
-            'Living room and bedroom design',
-            'Renovation and remodeling',
-            'Space planning and consultation',
-          ].map((service) => (
-            <div className="card" key={service}>
-              <h4>{service}</h4>
-              <p style={{ color: 'var(--muted)', fontSize: '0.88rem', marginTop: '0.35rem' }}>
-                Service workflow coming soon.
-              </p>
+          {services.map((s) => (
+            <div className="card" key={s.title}>
+              <h4>{s.title}</h4>
+              <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginTop: '0.4rem' }}>{s.desc}</p>
             </div>
           ))}
         </div>
@@ -36,40 +83,125 @@ export default function PlaceholdersPage() {
 
       {/* WEB-004 & WEB-005 */}
       <div className="grid-2">
-        <div className="placeholder-box">
-          <span className="badge">WEB-004 • AI Interior Design Recommendation (Placeholder)</span>
+        <form className="card form-grid" onSubmit={handleRecommend}>
+          <span className="badge">WEB-004 • AI Design Recommendation</span>
           <h3>AI Room Concept &amp; Moodboard</h3>
-          <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
-            Upload room photographs, select your preferred style, and specify a budget to preview AI-generated moodboards. (Coming in a future release.)
-          </p>
-        </div>
+          <div className="form-group">
+            <label>Room Type</label>
+            <select value={recForm.roomType} onChange={(e) => setRecForm({ ...recForm, roomType: e.target.value })}>
+              <option>Living Room</option>
+              <option>Master Bedroom</option>
+              <option>Modular Kitchen</option>
+              <option>Home Office</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Preferred Style</label>
+            <select value={recForm.style} onChange={(e) => setRecForm({ ...recForm, style: e.target.value })}>
+              <option>Warm Minimalist</option>
+              <option>Contemporary Luxury</option>
+              <option>Modern Classic</option>
+              <option>Transitional</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Target Budget</label>
+            <input value={recForm.budget} onChange={(e) => setRecForm({ ...recForm, budget: e.target.value })} />
+          </div>
+          <button className="btn btn-primary" type="submit" disabled={recLoading}>
+            {recLoading ? 'Generating...' : 'Generate AI Concept'}
+          </button>
+          {recResult && (
+            <div className="alert-success" style={{ textAlign: 'left' }}>
+              <ReactMarkdown>{recResult.concept}</ReactMarkdown>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                {recResult.palette?.map((p) => <span className="badge" key={p}>{p}</span>)}
+              </div>
+            </div>
+          )}
+        </form>
 
-        <div className="placeholder-box">
-          <span className="badge">WEB-005 • AI Budget Estimator (Placeholder)</span>
+        <form className="card form-grid" onSubmit={handleEstimate}>
+          <span className="badge">WEB-005 • AI Budget Estimator</span>
           <h3>AI Interior Cost Estimator</h3>
-          <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
-            Enter property size, room types, and material quality to estimate approximate interior design costs. (Coming in a future release.)
-          </p>
+          <div className="form-group">
+            <label>Property Size (Sq. Ft.)</label>
+            <input type="number" min={200} value={estForm.sqFt} onChange={(e) => setEstForm({ ...estForm, sqFt: e.target.value })} />
+          </div>
+          <div className="form-group">
+            <label>Material Quality</label>
+            <select value={estForm.quality} onChange={(e) => setEstForm({ ...estForm, quality: e.target.value })}>
+              <option value="Standard">Standard</option>
+              <option value="Premium">Premium</option>
+              <option value="Luxury">Luxury</option>
+            </select>
+          </div>
+          <button className="btn btn-primary" type="submit">Calculate Estimate</button>
+          {estResult && (
+            <div className="alert-success" style={{ textAlign: 'left' }}>
+              <strong>Estimated Cost: ₹{Math.round(estResult.estimatedCost).toLocaleString('en-IN')}</strong>
+              <p style={{ fontSize: '0.88rem', marginTop: '0.35rem' }}>
+                Rate: ₹{estResult.ratePerSqFt}/sq.ft ({estResult.quality})
+              </p>
+              <ul style={{ paddingLeft: '1.2rem', marginTop: '0.4rem', fontSize: '0.88rem' }}>
+                {Object.entries(estResult.breakdown || {}).map(([k, v]) => (
+                  <li key={k}>{k}: ₹{Math.round(v).toLocaleString('en-IN')}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </form>
+      </div>
+
+      {/* WEB-008: Testimonials */}
+      <div className="card">
+        <span className="badge">WEB-008 • Customer Testimonials</span>
+        <h3>Client Reviews &amp; Stories</h3>
+        <div className="grid-3" style={{ marginTop: '1rem' }}>
+          {testimonials.map((t) => (
+            <div className="card" key={t.name}>
+              <p>“{t.quote}”</p>
+              <p style={{ marginTop: '0.6rem', fontWeight: 600 }}>{t.name}</p>
+              <p style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{t.project}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* WEB-008 & WEB-009 */}
-      <div className="grid-2">
-        <div className="placeholder-box">
-          <span className="badge">WEB-008 • Customer Testimonials (Placeholder)</span>
-          <h3>Google Reviews &amp; Client Stories</h3>
-          <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
-            Verified Google Reviews integration, project photographs, and homeowner stories will appear here.
-          </p>
-        </div>
-
-        <div className="placeholder-box">
-          <span className="badge">WEB-009 • Customer Project Portal (Placeholder)</span>
-          <h3>Client Login &amp; Milestone Tracker</h3>
-          <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
-            Track project progress, approved designs, payment milestones, and download quotations &amp; invoices.
-          </p>
-        </div>
+      {/* WEB-009: Customer Project Portal */}
+      <div className="card">
+        <span className="badge">WEB-009 • Customer Project Portal</span>
+        <h3>Track Project Progress &amp; Milestones</h3>
+        <form onSubmit={handlePortalLookup} style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
+          <input
+            style={{ padding: '0.6rem 0.85rem', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--ink)', background: '#fff' }}
+            value={projectCode}
+            onChange={(e) => setProjectCode(e.target.value)}
+            placeholder="Project Code (e.g. LHD-2026-01)"
+          />
+          <button className="btn btn-primary" type="submit">View Project</button>
+        </form>
+        {portalData && (
+          <div style={{ marginTop: '1rem' }}>
+            <p><strong>{portalData.clientName}</strong> ({portalData.projectCode}) — {portalData.status} ({portalData.progressPct}%)</p>
+            <div className="grid-2" style={{ marginTop: '0.75rem' }}>
+              <div>
+                <strong>Payment &amp; Design Milestones</strong>
+                <ul style={{ paddingLeft: '1.2rem', marginTop: '0.35rem' }}>
+                  {portalData.milestones?.map((m, i) => (
+                    <li key={i}>{m.title} — <strong>{m.status}</strong> ({m.payment})</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <strong>Upcoming Activities</strong>
+                <ul style={{ paddingLeft: '1.2rem', marginTop: '0.35rem' }}>
+                  {portalData.activities?.map((a, i) => <li key={i}>{a}</li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

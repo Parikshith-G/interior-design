@@ -32,4 +32,11 @@ export const api = {
   getResearchReports: () => request('/research/reports'),
   askAssistant: (query) =>
     request('/assistant/query', { method: 'POST', body: JSON.stringify({ query }) }),
+  recommendDesign: (payload) =>
+    request('/tools/recommend', { method: 'POST', body: JSON.stringify(payload) }),
+  estimateBudget: (payload) =>
+    request('/tools/estimate', { method: 'POST', body: JSON.stringify(payload) }),
+  getTestimonials: () => request('/testimonials'),
+  getPortalProject: (code) =>
+    request(`/portal/project?code=${encodeURIComponent(code)}`),
 };
