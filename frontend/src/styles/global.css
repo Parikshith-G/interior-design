@@ -177,12 +177,14 @@ h1, h2, h3, h4 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
+  align-items: start;
 }
 
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
+  align-items: start;
 }
 
 .card {
@@ -210,6 +212,8 @@ h1, h2, h3, h4 {
 
 .badge {
   display: inline-block;
+  align-self: start;
+  justify-self: start;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.25rem 0.6rem;
