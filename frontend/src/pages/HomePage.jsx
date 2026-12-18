@@ -28,7 +28,7 @@ export default function HomePage({ onNavigate }) {
     <div className="container">
       <section className="hero">
         <div>
-          <span className="badge">WEB-001 • Bespoke Interior Design</span>
+          <span className="badge">Bespoke Interior Design</span>
           <h1>Spaces Crafted for Modern Luxury Living</h1>
           <p>
             LuxehomeDesigner transforms residences into serene, functional sanctuaries

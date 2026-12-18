@@ -42,7 +42,7 @@ export default function EnquiryPage() {
 
   return (
     <div className="container section" style={{ maxWidth: '760px' }}>
-      <span className="badge">WEB-007 • Customer Enquiry &amp; Lead Capture</span>
+      <span className="badge">Customer Enquiry &amp; Lead Capture</span>
       <h1 className="section-title">Enquire About Your Project</h1>
       <p className="section-sub">
         Submit your requirements below for an immediate acknowledgement, or connect with us directly on WhatsApp.

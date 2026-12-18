@@ -69,7 +69,7 @@ export default function PlaceholdersPage() {
 
       {/* WEB-003: Services */}
       <div className="card">
-        <span className="badge">WEB-003 • Services</span>
+        <span className="badge">Services</span>
         <h2>Our Interior Design Services</h2>
         <div className="grid-3" style={{ marginTop: '1rem' }}>
           {services.map((s) => (
@@ -84,7 +84,7 @@ export default function PlaceholdersPage() {
       {/* WEB-004 & WEB-005 */}
       <div className="grid-2">
         <form className="card form-grid" onSubmit={handleRecommend}>
-          <span className="badge">WEB-004 • AI Design Recommendation</span>
+          <span className="badge">AI Design Recommendation</span>
           <h3>AI Room Concept &amp; Moodboard</h3>
           <div className="form-group">
             <label>Room Type</label>
@@ -122,7 +122,7 @@ export default function PlaceholdersPage() {
         </form>
 
         <form className="card form-grid" onSubmit={handleEstimate}>
-          <span className="badge">WEB-005 • AI Budget Estimator</span>
+          <span className="badge">AI Budget Estimator</span>
           <h3>AI Interior Cost Estimator</h3>
           <div className="form-group">
             <label>Property Size (Sq. Ft.)</label>
@@ -155,7 +155,7 @@ export default function PlaceholdersPage() {
 
       {/* WEB-008: Testimonials */}
       <div className="card">
-        <span className="badge">WEB-008 • Customer Testimonials</span>
+        <span className="badge">Customer Testimonials</span>
         <h3>Client Reviews &amp; Stories</h3>
         <div className="grid-3" style={{ marginTop: '1rem' }}>
           {testimonials.map((t) => (
@@ -170,7 +170,7 @@ export default function PlaceholdersPage() {
 
       {/* WEB-009: Customer Project Portal */}
       <div className="card">
-        <span className="badge">WEB-009 • Customer Project Portal</span>
+        <span className="badge">Customer Project Portal</span>
         <h3>Track Project Progress &amp; Milestones</h3>
         <form onSubmit={handlePortalLookup} style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', flexWrap: 'wrap' }}>
           <input

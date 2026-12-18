@@ -33,7 +33,7 @@ export default function ConsultationPage() {
 
   return (
     <div className="container section" style={{ maxWidth: '760px' }}>
-      <span className="badge">WEB-006 • Online Appointment Booking</span>
+      <span className="badge">Online Appointment Booking</span>
       <h1 className="section-title">Book a Design Consultation</h1>
       <p className="section-sub">
         Schedule an Online or Physical consultation with our interior design team. Automatic confirmation and appointment reminders are included.

@@ -82,7 +82,7 @@ export default function OwnerAssistantPage() {
 
   return (
     <div className="container section">
-      <span className="badge">AI-001 • Business Owner AI Workspace</span>
+      <span className="badge">Business Owner AI Workspace</span>
       <h1 className="section-title">Owner AI Assistant</h1>
       <p className="section-sub">
         Manage customer relationships (CRM AI Agent) and run 6-step interior design industry research via text or voice.
@@ -99,13 +99,13 @@ export default function OwnerAssistantPage() {
           className={`btn ${subTab === 'crm' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => setSubTab('crm')}
         >
-          CRM AI Agent (AI-CRM-001)
+          CRM AI Agent
         </button>
         <button
           className={`btn ${subTab === 'research' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => setSubTab('research')}
         >
-          Research Assistant (AI-RESEARCH-001)
+          Research Assistant
         </button>
       </div>
 
@@ -152,14 +152,14 @@ export default function OwnerAssistantPage() {
         <div style={{ display: 'grid', gap: '1.5rem' }}>
           <div className="grid-2">
             <div className="card">
-              <h3>Follow-Up Insights (CRM-003)</h3>
+              <h3>Follow-Up Insights</h3>
               <p style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>
                 Pending Follow-ups: <strong>{followUps?.pendingCount ?? 0}</strong> &nbsp;|&nbsp;
                 Inactive (&gt;7 days): <strong>{followUps?.inactiveCount ?? 0}</strong>
               </p>
             </div>
             <div className="card">
-              <h3>Satisfaction Monitor (CRM-005)</h3>
+              <h3>Satisfaction Monitor</h3>
               <p style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>
                 Positive: <strong>{satisfaction?.positive ?? 0}</strong> &nbsp;|&nbsp;
                 Neutral: <strong>{satisfaction?.neutral ?? 0}</strong> &nbsp;|&nbsp;
@@ -170,7 +170,7 @@ export default function OwnerAssistantPage() {
 
           {draftText && (
             <div className="card">
-              <h3>AI-Drafted Communication (CRM-006)</h3>
+              <h3>AI-Drafted Communication</h3>
               <pre style={{ whiteSpace: 'pre-wrap', marginTop: '0.5rem', fontFamily: 'inherit' }}>
                 {draftText}
               </pre>
@@ -178,7 +178,7 @@ export default function OwnerAssistantPage() {
           )}
 
           <div className="card">
-            <h3>Scored Customer Leads (CRM-001 &amp; CRM-002)</h3>
+            <h3>Scored Customer Leads</h3>
             {leads.length === 0 ? (
               <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
                 No leads captured yet. Submit an enquiry on the Enquire page to see AI lead scoring in action.
@@ -210,15 +210,15 @@ export default function OwnerAssistantPage() {
       {subTab === 'research' && (
         <div style={{ display: 'grid', gap: '1.5rem' }}>
           <form className="card form-grid" onSubmit={handleRunResearch}>
-            <h3>Run 6-Step AI Research Workflow (AI-RESEARCH-WF-001)</h3>
+            <h3>Run 6-Step AI Research Workflow</h3>
             <div className="grid-2">
               <div className="form-group">
                 <label>Research Topic</label>
                 <select value={topic} onChange={(e) => setTopic(e.target.value)}>
-                  <option value="Trend">Interior Design Trends (RESEARCH-001)</option>
-                  <option value="Material">Material Comparison (RESEARCH-002)</option>
-                  <option value="Competitor">Competitor Research (RESEARCH-003)</option>
-                  <option value="Market">Market &amp; Opportunities (RESEARCH-004)</option>
+                  <option value="Trend">Interior Design Trends</option>
+                  <option value="Material">Material Comparison</option>
+                  <option value="Competitor">Competitor Research</option>
+                  <option value="Market">Market &amp; Opportunities</option>
                 </select>
               </div>
               <div className="form-group">

@@ -19,7 +19,7 @@ export default function PortfolioPage() {
 
   return (
     <div className="container section">
-      <span className="badge">WEB-002 • Project Gallery</span>
+      <span className="badge">Project Gallery</span>
       <h1 className="section-title">Interior Design Portfolio</h1>
       <p className="section-sub">
         Explore our AI-curated interior design concepts across residential, kitchen, bedroom, living room, and before-and-after transformations.
