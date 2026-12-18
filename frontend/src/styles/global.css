@@ -269,6 +269,37 @@ h1, h2, h3, h4 {
   margin-top: 1rem;
 }
 
+.ai-response-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-top: 1.25rem;
+  text-align: left;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  margin: 1.1rem 0 0.45rem;
+  color: var(--ink);
+}
+
+.markdown-body p {
+  margin-bottom: 0.65rem;
+  color: var(--ink);
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.35rem;
+  margin-bottom: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
 .footer {
   border-top: 1px solid var(--border);
   background: var(--surface);

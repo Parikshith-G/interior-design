@@ -130,7 +130,7 @@ export default function OwnerAssistantPage() {
           </form>
 
           {assistantRes && (
-            <div className="alert-success" style={{ marginTop: '1.25rem', textAlign: 'left' }}>
+            <div className="ai-response-card">
               <span className="badge">{assistantRes.agent}</span>
               <div className="markdown-body" style={{ marginTop: '0.5rem', lineHeight: 1.7 }}>
                 <ReactMarkdown>{assistantRes.answer}</ReactMarkdown>
