@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { api } from '../api/client';
 
 // AI-001, AI-CRM-001, AI-RESEARCH-001: Owner AI Assistant
@@ -129,14 +130,16 @@ export default function OwnerAssistantPage() {
           </form>
 
           {assistantRes && (
-            <div className="alert-success" style={{ marginTop: '1.25rem' }}>
+            <div className="alert-success" style={{ marginTop: '1.25rem', textAlign: 'left' }}>
               <span className="badge">{assistantRes.agent}</span>
-              <p><strong>{assistantRes.answer}</strong></p>
-              {assistantRes.report && (
+              <div className="markdown-body" style={{ marginTop: '0.5rem', lineHeight: 1.7 }}>
+                <ReactMarkdown>{assistantRes.answer}</ReactMarkdown>
+              </div>
+              {assistantRes.report?.recommendations?.length > 0 && (
                 <div style={{ marginTop: '0.75rem' }}>
                   <strong>Recommendations:</strong>
                   <ul style={{ paddingLeft: '1.2rem' }}>
-                    {assistantRes.report.recommendations?.map((r, i) => <li key={i}>{r}</li>)}
+                    {assistantRes.report.recommendations.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>
                 </div>
               )}
