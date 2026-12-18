@@ -19,6 +19,20 @@ func NewResearchAgent(llm LLMProvider) *ResearchAgent {
 // RunWorkflow executes the 6-step research workflow (AI-RESEARCH-WF-001):
 // 1. Understand query -> 2. Research -> 3. Analyse -> 4. Business relevance -> 5. Recommendations -> 6. Save & Next Steps.
 func (a *ResearchAgent) RunWorkflow(ctx context.Context, topic, query string) models.ResearchReport {
+	if _, isFallback := a.llm.(*FallbackProvider); !isFallback {
+		sysPrompt := "You are the Interior Design Research Assistant for LuxehomeDesigner. Answer the owner's question clearly, concisely, and practically with actionable business and interior design insights."
+		if resp, err := a.llm.Complete(ctx, sysPrompt, query); err == nil && strings.TrimSpace(resp) != "" {
+			return models.ResearchReport{
+				Topic:           nonEmpty(topic, "Research"),
+				Query:           query,
+				Summary:         resp,
+				Findings:        []string{},
+				Recommendations: []string{},
+				NextSteps:       []string{},
+			}
+		}
+	}
+
 	qLower := strings.ToLower(query)
 	tLower := strings.ToLower(topic)
 
