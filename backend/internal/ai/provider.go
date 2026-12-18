@@ -64,12 +64,18 @@ func (p *OpenAICompatibleProvider) Complete(ctx context.Context, systemPrompt, u
 				Content string `json:"content"`
 			} `json:"message"`
 		} `json:"choices"`
+		Error *struct {
+			Message string `json:"message"`
+		} `json:"error,omitempty"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
 		return "", err
 	}
+	if parsed.Error != nil && parsed.Error.Message != "" {
+		return "", fmt.Errorf("groq error (%d): %s", resp.StatusCode, parsed.Error.Message)
+	}
 	if len(parsed.Choices) == 0 {
-		return "", fmt.Errorf("empty LLM response")
+		return "", fmt.Errorf("empty LLM response (status %d)", resp.StatusCode)
 	}
 	return parsed.Choices[0].Message.Content, nil
 }

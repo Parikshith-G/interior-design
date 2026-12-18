@@ -21,7 +21,8 @@ func NewResearchAgent(llm LLMProvider) *ResearchAgent {
 func (a *ResearchAgent) RunWorkflow(ctx context.Context, topic, query string) models.ResearchReport {
 	if _, isFallback := a.llm.(*FallbackProvider); !isFallback {
 		sysPrompt := "You are the Interior Design Research Assistant for LuxehomeDesigner. Answer the owner's question clearly, concisely, and practically with actionable business and interior design insights."
-		if resp, err := a.llm.Complete(ctx, sysPrompt, query); err == nil && strings.TrimSpace(resp) != "" {
+		resp, err := a.llm.Complete(ctx, sysPrompt, query)
+		if err == nil && strings.TrimSpace(resp) != "" {
 			return models.ResearchReport{
 				Topic:           nonEmpty(topic, "Research"),
 				Query:           query,
@@ -29,6 +30,13 @@ func (a *ResearchAgent) RunWorkflow(ctx context.Context, topic, query string) mo
 				Findings:        []string{},
 				Recommendations: []string{},
 				NextSteps:       []string{},
+			}
+		}
+		if err != nil {
+			return models.ResearchReport{
+				Topic:   nonEmpty(topic, "Research"),
+				Query:   query,
+				Summary: "Groq API error: " + err.Error(),
 			}
 		}
 	}
