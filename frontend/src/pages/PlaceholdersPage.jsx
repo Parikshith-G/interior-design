@@ -112,8 +112,21 @@ export default function PlaceholdersPage() {
             {recLoading ? 'Generating...' : 'Generate AI Concept'}
           </button>
           {recResult && (
-            <div className="alert-success" style={{ textAlign: 'left' }}>
-              <ReactMarkdown>{recResult.concept}</ReactMarkdown>
+            <div className="ai-response-card">
+              {recResult.imageUrl ? (
+                <img
+                  src={recResult.imageUrl}
+                  alt="AI Generated Room Concept"
+                  style={{ width: '100%', borderRadius: '8px', marginBottom: '0.85rem', maxHeight: '320px', objectFit: 'cover' }}
+                />
+              ) : recResult.imageNotice ? (
+                <p style={{ color: 'var(--muted)', fontStyle: 'italic', marginBottom: '0.65rem' }}>
+                  {recResult.imageNotice}
+                </p>
+              ) : null}
+              <div className="markdown-body">
+                <ReactMarkdown>{recResult.concept}</ReactMarkdown>
+              </div>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
                 {recResult.palette?.map((p) => <span className="badge" key={p}>{p}</span>)}
               </div>

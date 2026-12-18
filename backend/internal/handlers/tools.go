@@ -1,10 +1,14 @@
 package handlers
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
+	"time"
 
 	"luxehomedesigner/internal/ai"
 )
@@ -29,22 +33,82 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid payload")
 		return
 	}
+	concept := fmt.Sprintf("A %s %s concept balancing warm architectural lighting, tactile wall finishes, and functional storage tailored to your %s budget.", req.Style, req.RoomType, req.Budget)
 	if _, isFallback := h.llm.(*ai.FallbackProvider); !isFallback {
 		prompt := fmt.Sprintf("Suggest an interior design concept and moodboard palette for a %s in %s style with budget %s. Notes: %s",
 			req.RoomType, req.Style, req.Budget, req.Notes)
 		if resp, err := h.llm.Complete(r.Context(), "You are an interior design concept & moodboard expert at LuxehomeDesigner.", prompt); err == nil && strings.TrimSpace(resp) != "" {
-			writeJSON(w, http.StatusOK, map[string]any{
-				"concept": resp,
-				"palette": []string{"Warm Ivory #FAF8F5", "Brushed Brass #A67C52", "Charcoal Slate #2C2A29", "Sage Accent #8A9A86"},
-			})
-			return
+			concept = resp
 		}
 	}
 
+	imageURL, imageNotice := generateGeminiImage(r.Context(), req.RoomType, req.Style)
+
 	writeJSON(w, http.StatusOK, map[string]any{
-		"concept": fmt.Sprintf("A %s %s concept balancing warm architectural lighting, tactile wall finishes, and functional storage tailored to your %s budget.", req.Style, req.RoomType, req.Budget),
-		"palette": []string{"Warm Ivory #FAF8F5", "Brushed Brass #A67C52", "Charcoal Slate #2C2A29", "Sage Accent #8A9A86"},
+		"concept":     concept,
+		"palette":     []string{"Warm Ivory #FAF8F5", "Brushed Brass #A67C52", "Charcoal Slate #2C2A29", "Sage Accent #8A9A86"},
+		"imageUrl":    imageURL,
+		"imageNotice": imageNotice,
 	})
+}
+
+func generateGeminiImage(ctx context.Context, roomType, style string) (string, string) {
+	apiKey := os.Getenv("GEMINI_API_KEY")
+	if apiKey == "" {
+		return "", "Cannot generate image currently."
+	}
+
+	prompt := fmt.Sprintf("Photorealistic luxury interior design moodboard render of a %s in %s style, warm architectural lighting, high-end materials.", roomType, style)
+	payload := map[string]any{
+		"contents": []map[string]any{
+			{"parts": []map[string]string{{"text": prompt}}},
+		},
+		"generationConfig": map[string]any{
+			"responseModalities": []string{"IMAGE", "TEXT"},
+		},
+	}
+	body, _ := json.Marshal(payload)
+	url := "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=" + apiKey
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return "", "Cannot generate image currently."
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil || resp.StatusCode >= 400 {
+		return "", "Cannot generate image currently."
+	}
+	defer resp.Body.Close()
+
+	var parsed struct {
+		Candidates []struct {
+			Content struct {
+				Parts []struct {
+					InlineData *struct {
+						MimeType string `json:"mimeType"`
+						Data     string `json:"data"`
+					} `json:"inlineData,omitempty"`
+				} `json:"parts"`
+			} `json:"content"`
+		} `json:"candidates"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
+		return "", "Cannot generate image currently."
+	}
+	for _, c := range parsed.Candidates {
+		for _, p := range c.Content.Parts {
+			if p.InlineData != nil && p.InlineData.Data != "" {
+				mime := p.InlineData.MimeType
+				if mime == "" {
+					mime = "image/png"
+				}
+				return fmt.Sprintf("data:%s;base64,%s", mime, p.InlineData.Data), ""
+			}
+		}
+	}
+	return "", "Cannot generate image currently."
 }
 
 // EstimateBudget handles POST /api/tools/estimate (WEB-005).
