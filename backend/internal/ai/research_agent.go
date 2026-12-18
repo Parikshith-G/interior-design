@@ -2,6 +2,7 @@ package ai
 
 import (
 	"context"
+	"log"
 	"strings"
 
 	"luxehomedesigner/internal/models"
@@ -33,10 +34,11 @@ func (a *ResearchAgent) RunWorkflow(ctx context.Context, topic, query string) mo
 			}
 		}
 		if err != nil {
+			log.Printf("LLM error: %v", err)
 			return models.ResearchReport{
 				Topic:   nonEmpty(topic, "Research"),
 				Query:   query,
-				Summary: "Groq API error: " + err.Error(),
+				Summary: "Servers are currently busy, please wait.",
 			}
 		}
 	}
