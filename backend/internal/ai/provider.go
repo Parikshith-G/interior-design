@@ -25,7 +25,7 @@ func NewProvider(apiKey, model string) LLMProvider {
 		return &FallbackProvider{}
 	}
 	if model == "" {
-		model = "llama-3.3-70b-versatile"
+		model = "qwen/qwen3.8-27"
 	}
 	return &OpenAICompatibleProvider{
 		APIKey:  apiKey,
