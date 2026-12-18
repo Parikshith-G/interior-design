@@ -235,31 +235,49 @@ export default function OwnerAssistantPage() {
           </form>
 
           {researchReport && (
-            <div className="card">
+            <div className="ai-response-card">
               <span className="badge">{researchReport.topic} Research</span>
-              <h3>{researchReport.summary}</h3>
-              <p style={{ marginTop: '0.75rem' }}><strong>Key Findings:</strong></p>
-              <ul style={{ paddingLeft: '1.2rem' }}>
-                {researchReport.findings?.map((f, i) => <li key={i}>{f}</li>)}
-              </ul>
-              <p style={{ marginTop: '0.75rem' }}><strong>Recommendations:</strong></p>
-              <ul style={{ paddingLeft: '1.2rem' }}>
-                {researchReport.recommendations?.map((r, i) => <li key={i}>{r}</li>)}
-              </ul>
-              <p style={{ marginTop: '0.75rem', color: 'var(--muted)' }}>
-                <strong>Cost Insights:</strong> {researchReport.costInsights}
-              </p>
+              <div className="markdown-body" style={{ marginTop: '0.5rem', lineHeight: 1.7 }}>
+                <ReactMarkdown>{researchReport.summary}</ReactMarkdown>
+              </div>
+              {researchReport.findings?.length > 0 && (
+                <>
+                  <p style={{ marginTop: '0.75rem' }}><strong>Key Findings:</strong></p>
+                  <ul style={{ paddingLeft: '1.2rem' }}>
+                    {researchReport.findings.map((f, i) => <li key={i}>{f}</li>)}
+                  </ul>
+                </>
+              )}
+              {researchReport.recommendations?.length > 0 && (
+                <>
+                  <p style={{ marginTop: '0.75rem' }}><strong>Recommendations:</strong></p>
+                  <ul style={{ paddingLeft: '1.2rem' }}>
+                    {researchReport.recommendations.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
+                </>
+              )}
+              {researchReport.costInsights && (
+                <p style={{ marginTop: '0.75rem', color: 'var(--muted)' }}>
+                  <strong>Cost Insights:</strong> {researchReport.costInsights}
+                </p>
+              )}
             </div>
           )}
 
           {savedReports.length > 0 && (
             <div className="card">
               <h3>Saved Research Reports</h3>
-              <ul style={{ paddingLeft: '1.2rem', marginTop: '0.5rem' }}>
+              <div style={{ display: 'grid', gap: '1rem', marginTop: '0.75rem' }}>
                 {savedReports.map((r, i) => (
-                  <li key={r.id || i}><strong>[{r.topic}]</strong> {r.query} — {r.summary}</li>
+                  <div className="ai-response-card" style={{ marginTop: 0 }} key={r.id || i}>
+                    <span className="badge">{r.topic}</span>
+                    <h4 style={{ marginBottom: '0.4rem' }}>{r.query}</h4>
+                    <div className="markdown-body" style={{ lineHeight: 1.7 }}>
+                      <ReactMarkdown>{r.summary}</ReactMarkdown>
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           )}
         </div>
