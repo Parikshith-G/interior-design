@@ -70,7 +70,9 @@ func (h *AssistantHandler) Query(w http.ResponseWriter, r *http.Request) {
 
 	// Route to Interior Design Research Assistant
 	report := h.researchAgent.RunWorkflow(r.Context(), "", req.Query)
-	_ = h.researchRepo.Save(r.Context(), &report)
+	if report.Summary != "Servers are currently busy, please wait." {
+		_ = h.researchRepo.Save(r.Context(), &report)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"agent":  "Interior Design Research Assistant",
 		"answer": report.Summary,

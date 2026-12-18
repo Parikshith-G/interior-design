@@ -29,7 +29,9 @@ func (h *ResearchHandler) Run(w http.ResponseWriter, r *http.Request) {
 	}
 
 	report := h.agent.RunWorkflow(r.Context(), req.Topic, req.Query)
-	_ = h.repo.Save(r.Context(), &report)
+	if report.Summary != "Servers are currently busy, please wait." {
+		_ = h.repo.Save(r.Context(), &report)
+	}
 	writeJSON(w, http.StatusOK, report)
 }
 
