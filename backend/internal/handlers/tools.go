@@ -55,7 +55,7 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 func generateGeminiImage(ctx context.Context, roomType, style string) (string, string) {
 	apiKey := os.Getenv("GEMINI_API_KEY")
 	if apiKey == "" {
-		return "", "Cannot generate image currently."
+		return "", "Cannot generate image currently (GEMINI_API_KEY not set)."
 	}
 
 	prompt := fmt.Sprintf("Photorealistic luxury interior design moodboard render of a %s in %s style, warm architectural lighting, high-end materials.", roomType, style)
@@ -71,14 +71,14 @@ func generateGeminiImage(ctx context.Context, roomType, style string) (string, s
 	url := "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=" + apiKey
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
-		return "", "Cannot generate image currently."
+		return "", "Gemini request error: " + err.Error()
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
-	if err != nil || resp.StatusCode >= 400 {
-		return "", "Cannot generate image currently."
+	if err != nil {
+		return "", "Gemini network error: " + err.Error()
 	}
 	defer resp.Body.Close()
 
@@ -93,9 +93,15 @@ func generateGeminiImage(ctx context.Context, roomType, style string) (string, s
 				} `json:"parts"`
 			} `json:"content"`
 		} `json:"candidates"`
+		Error *struct {
+			Message string `json:"message"`
+		} `json:"error,omitempty"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
-		return "", "Cannot generate image currently."
+		return "", fmt.Sprintf("Gemini decode error (status %d): %v", resp.StatusCode, err)
+	}
+	if parsed.Error != nil && parsed.Error.Message != "" {
+		return "", fmt.Sprintf("Gemini error (%d): %s", resp.StatusCode, parsed.Error.Message)
 	}
 	for _, c := range parsed.Candidates {
 		for _, p := range c.Content.Parts {
@@ -108,7 +114,7 @@ func generateGeminiImage(ctx context.Context, roomType, style string) (string, s
 			}
 		}
 	}
-	return "", "Cannot generate image currently."
+	return "", fmt.Sprintf("Gemini returned no image (status %d)", resp.StatusCode)
 }
 
 // EstimateBudget handles POST /api/tools/estimate (WEB-005).
