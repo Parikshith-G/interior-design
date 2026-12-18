@@ -44,7 +44,7 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	imageURL, imageNotice := generateCloudflareImage(r.Context(), req.RoomType, req.Style)
+	imageURL, imageNotice := generateCloudflareImage(r.Context(), req.RoomType, req.Style, req.Budget)
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"concept":     concept,
@@ -54,14 +54,14 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func generateCloudflareImage(ctx context.Context, roomType, style string) (string, string) {
+func generateCloudflareImage(ctx context.Context, roomType, style, budget string) (string, string) {
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	apiToken := os.Getenv("CLOUDFLARE_API_TOKEN")
 	if accountID == "" || apiToken == "" {
 		return "", "Cannot generate image currently."
 	}
 
-	prompt := fmt.Sprintf("Photorealistic luxury interior design moodboard render of a %s in %s style, warm architectural lighting, high-end materials.", roomType, style)
+	prompt := fmt.Sprintf("Photorealistic interior design render of a %s in %s style, realistically scaled for a %s Indian Rupees budget, tasteful lighting and practical materials.", roomType, style, budget)
 	body, _ := json.Marshal(map[string]any{"prompt": prompt})
 	url := fmt.Sprintf("https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/black-forest-labs/flux-1-schnell", accountID)
 
