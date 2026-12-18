@@ -3,8 +3,10 @@ package handlers
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -42,7 +44,7 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	imageURL, imageNotice := generateGeminiImage(r.Context(), req.RoomType, req.Style)
+	imageURL, imageNotice := generateCloudflareImage(r.Context(), req.RoomType, req.Style)
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"concept":     concept,
@@ -52,69 +54,49 @@ func (h *ToolsHandler) RecommendDesign(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func generateGeminiImage(ctx context.Context, roomType, style string) (string, string) {
-	apiKey := os.Getenv("GEMINI_API_KEY")
-	if apiKey == "" {
-		return "", "Cannot generate image currently (GEMINI_API_KEY not set)."
+func generateCloudflareImage(ctx context.Context, roomType, style string) (string, string) {
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	apiToken := os.Getenv("CLOUDFLARE_API_TOKEN")
+	if accountID == "" || apiToken == "" {
+		return "", "Cannot generate image currently."
 	}
 
 	prompt := fmt.Sprintf("Photorealistic luxury interior design moodboard render of a %s in %s style, warm architectural lighting, high-end materials.", roomType, style)
-	payload := map[string]any{
-		"contents": []map[string]any{
-			{"parts": []map[string]string{{"text": prompt}}},
-		},
-		"generationConfig": map[string]any{
-			"responseModalities": []string{"IMAGE", "TEXT"},
-		},
-	}
-	body, _ := json.Marshal(payload)
-	url := "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=" + apiKey
+	body, _ := json.Marshal(map[string]any{"prompt": prompt})
+	url := fmt.Sprintf("https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/black-forest-labs/flux-1-schnell", accountID)
+
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
-		return "", "Gemini request error: " + err.Error()
+		return "", "Cannot generate image currently."
 	}
+	req.Header.Set("Authorization", "Bearer "+apiToken)
 	req.Header.Set("Content-Type", "application/json")
 
-	client := &http.Client{Timeout: 30 * time.Second}
+	client := &http.Client{Timeout: 45 * time.Second}
 	resp, err := client.Do(req)
-	if err != nil {
-		return "", "Gemini network error: " + err.Error()
+	if err != nil || resp.StatusCode >= 400 {
+		return "", "Cannot generate image currently."
 	}
 	defer resp.Body.Close()
 
-	var parsed struct {
-		Candidates []struct {
-			Content struct {
-				Parts []struct {
-					InlineData *struct {
-						MimeType string `json:"mimeType"`
-						Data     string `json:"data"`
-					} `json:"inlineData,omitempty"`
-				} `json:"parts"`
-			} `json:"content"`
-		} `json:"candidates"`
-		Error *struct {
-			Message string `json:"message"`
-		} `json:"error,omitempty"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
-		return "", fmt.Sprintf("Gemini decode error (status %d): %v", resp.StatusCode, err)
-	}
-	if parsed.Error != nil && parsed.Error.Message != "" {
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil || len(raw) == 0 {
 		return "", "Cannot generate image currently."
 	}
-	for _, c := range parsed.Candidates {
-		for _, p := range c.Content.Parts {
-			if p.InlineData != nil && p.InlineData.Data != "" {
-				mime := p.InlineData.MimeType
-				if mime == "" {
-					mime = "image/png"
-				}
-				return fmt.Sprintf("data:%s;base64,%s", mime, p.InlineData.Data), ""
-			}
+
+	if strings.Contains(resp.Header.Get("Content-Type"), "application/json") {
+		var parsed struct {
+			Result struct {
+				Image string `json:"image"`
+			} `json:"result"`
 		}
+		if err := json.Unmarshal(raw, &parsed); err == nil && parsed.Result.Image != "" {
+			return "data:image/png;base64," + parsed.Result.Image, ""
+		}
+		return "", "Cannot generate image currently."
 	}
-	return "", fmt.Sprintf("Gemini returned no image (status %d)", resp.StatusCode)
+
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(raw), ""
 }
 
 // EstimateBudget handles POST /api/tools/estimate (WEB-005).
