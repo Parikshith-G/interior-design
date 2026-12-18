@@ -24,7 +24,7 @@ func Load() Config {
 		MongoDBName: getEnv("MONGODB_DB", "luxehomedesigner"),
 		AIProvider:  provider,
 		LLMAPIKey:   apiKey,
-		LLMModel:    getEnv("LLM_MODEL", "qwen/qwen3.8-27"),
+		LLMModel:    getEnv("LLM_MODEL", "qwen/qwen3.8-27b"),
 		CORSOrigin:  getEnv("CORS_ORIGIN", "*"),
 	}
 }
