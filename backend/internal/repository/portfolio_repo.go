@@ -19,26 +19,39 @@ func NewPortfolioRepository(db *mongo.Database) *PortfolioRepository {
 }
 
 func (r *PortfolioRepository) List(ctx context.Context, category string) ([]models.PortfolioItem, error) {
+	qCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+
 	filter := bson.M{}
 	if category != "" && category != "All" {
 		filter["category"] = category
 	}
-	cur, err := r.col.Find(ctx, filter)
+	cur, err := r.col.Find(qCtx, filter)
 	if err != nil {
-		return nil, err
+		return filterSeed(defaultPortfolioSeed(), category), nil
 	}
-	defer cur.Close(ctx)
+	defer cur.Close(qCtx)
 	var items []models.PortfolioItem
-	if err := cur.All(ctx, &items); err != nil {
-		return nil, err
+	if err := cur.All(qCtx, &items); err != nil {
+		return filterSeed(defaultPortfolioSeed(), category), nil
 	}
-	if len(items) == 0 && (category == "" || category == "All") {
-		return defaultPortfolioSeed(), nil
-	}
-	if items == nil {
-		items = []models.PortfolioItem{}
+	if len(items) == 0 {
+		return filterSeed(defaultPortfolioSeed(), category), nil
 	}
 	return items, nil
+}
+
+func filterSeed(items []models.PortfolioItem, category string) []models.PortfolioItem {
+	if category == "" || category == "All" {
+		return items
+	}
+	out := []models.PortfolioItem{}
+	for _, it := range items {
+		if it.Category == category {
+			out = append(out, it)
+		}
+	}
+	return out
 }
 
 // defaultPortfolioSeed provides AI-generated placeholder portfolio items (WEB-002)
